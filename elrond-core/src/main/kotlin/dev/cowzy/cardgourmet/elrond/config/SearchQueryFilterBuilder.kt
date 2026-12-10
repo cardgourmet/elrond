@@ -32,9 +32,9 @@ class SearchQueryFilterBuilder(
         filters.removeAll(existingFilters)
 
         val filterBuilder =
-            QueryFilterBuilder(keywords.toList(), valueProviderPool).apply(builder)
-        val filter = filterBuilder.build()
-        filters.add(filter)
+            QueryFilterBuilder(valueProviderPool).apply(builder)
+//        val filter = filterBuilder.build()
+//        filters.add(filter)
     }
 
     fun build(): List<QueryFilter> = filters
@@ -42,14 +42,13 @@ class SearchQueryFilterBuilder(
 }
 
 class QueryFilterBuilder(
-    private val keywords: List<String>,
-    private val valueProviderPool: ValueProviderPool
+//    private val keywords: List<String>,
+    val valueProviderPool: ValueProviderPool
 ) {
 
-    private val properties = mutableListOf<SearchQueryProperty<out Any>>()
-    private val ignoreReferenceKeywords = mutableSetOf<String>()
-    private var inverted = false
-    private var dynamic = false
+    val properties = mutableListOf<SearchQueryProperty<out Any>>()
+//    private val ignoreReferenceKeywords = mutableSetOf<String>()
+//    private var inverted = false
 
     fun <T : Any> property(
         property: SearchQueryProperty<T>,
@@ -57,13 +56,7 @@ class QueryFilterBuilder(
     ) {
         if (properties.contains(property)) throw IllegalArgumentException("Filter already contains property: ${property.key}")
 
-        val valueTypes = property.valueDefinition.supportedValueTypes
-        val valueTypeFormats = valueTypes.associateWith { property.valueDefinition.getDefinition(it).format }
-
-        val handledValueTypes = valueTypes.filter { isValueHandled(it, valueTypeFormats[it]) }
-        if (handledValueTypes.isNotEmpty() && handledValueTypes.size >= valueTypes.size) {
-            throw IllegalArgumentException("All supported value types are already handled by other properties: ${property.key}")
-        }
+        // Value type overlap is validated per filter, see validateFilterProperties.
 
         if (provider != null) {
             property.valueDefinition.provider(provider)
@@ -126,15 +119,16 @@ class QueryFilterBuilder(
         configureStringProvider: (ValueProviderBuilder<String>.() -> Unit)? = null
     ) {
         numeric(numericColumn, propertyKey)
-        string(stringColumn, propertyKey, configureProvider = configureStringProvider)
+        string(stringColumn, propertyKey, configureProvider = configureStringProvider, key = "${propertyKey.split(".").last()}_display")
     }
 
     fun string(
         column: KProperty1<*, String?>,
         propertyKey: String,
+        key: String? = null,
         configureProvider: (ValueProviderBuilder<String>.() -> Unit)? = null
     ) {
-        val property = StringColumnProperty(column, descriptor = StringDescriptor(propertyKey))
+        val property = StringColumnProperty(column, descriptor = StringDescriptor(propertyKey), key = key)
         val provider = configureProvider?.let { configure ->
             valueProviderPool.getOrPut(property.key) {
                 ValueProviderBuilder<String>(it).apply(configure).build()
@@ -145,6 +139,7 @@ class QueryFilterBuilder(
             StringColumnProperty(
                 column,
                 descriptor = StringDescriptor(propertyKey),
+                key = key
             ),
             provider?.withTransform { StringValue(it) }
         )
@@ -255,13 +250,14 @@ class QueryFilterBuilder(
         propertyKey: String,
         mappings: Map<String, Pair<Number, SearchQueryOperator?>>? = null,
         mappingsType: String = "string",
-        distinctValues: Boolean = false
+        distinctValues: Boolean = false,
+        key: String? = null
     ) {
         val configureProvider: (ValueProviderBuilder<Number>.() -> Unit)? = mappings?.let {
             { valuesWithOperator(mappings, mappingsType) }
         }
 
-        property(ArrayCardinalityProperty(column, distinctValues = distinctValues, propertyKey = propertyKey), configureProvider)
+        property(ArrayCardinalityProperty(column, distinctValues = distinctValues, propertyKey = propertyKey, key = key), configureProvider)
     }
 
     fun cardinality(
@@ -359,42 +355,22 @@ class QueryFilterBuilder(
         enumArray(column, descriptor, key, aliasResolver)
     }
 
-    fun inverted(inverted: Boolean) = this.apply { this.inverted = inverted }
+//    fun inverted(inverted: Boolean) = this.apply { this.inverted = inverted }
+//
+//    fun ignoreReference(keyword: String) {
+//        if (!keywords.contains(keyword)) throw IllegalArgumentException("Keyword not part of filter: $keyword")
+//        this.ignoreReferenceKeywords.add(keyword)
+//    }
 
-    fun dynamic(dynamic: Boolean) = this.apply { this.dynamic = dynamic }
-
-    fun ignoreReference(keyword: String) {
-        if (!keywords.contains(keyword)) throw IllegalArgumentException("Keyword not part of filter: $keyword")
-        this.ignoreReferenceKeywords.add(keyword)
-    }
-
-    fun build(): QueryFilter {
-        return QueryFilter(
-            key = keywords.first(), // TODO: allow overriding the key
-            keywords = keywords,
-            properties = properties,
-            inverted = inverted,
-            ignoreReferenceKeywords = ignoreReferenceKeywords,
-            isDynamic = dynamic
-        )
-    }
-
-    private fun isValueHandled(valueType: KClass<out QueryValue<*>>, format: String?): Boolean {
-        // Find all properties that support the given value type
-        val matchingProperties = properties.filter { property ->
-            val valueDefinition = property.valueDefinition
-            valueDefinition.supportedValueTypes.contains(valueType) && valueDefinition.getDefinition(valueType).format == format
-        }
-
-        if (matchingProperties.isEmpty()) return false
-
-        val allowsArbitraryValues = when (valueType) {
-            StringValue::class -> matchingProperties.any { it.valueDefinition.provider?.strictValues != true }
-            else -> true
-        }
-
-        return allowsArbitraryValues
-    }
+//    fun build(): QueryFilter {
+//        return QueryFilter(
+//            key = keywords.first(), // TODO: allow overriding the key
+//            keywords = keywords,
+//            properties = properties,
+//            inverted = inverted,
+//            ignoreReferenceKeywords = ignoreReferenceKeywords
+//        )
+//    }
 
 }
 
@@ -410,4 +386,39 @@ fun Map<String, Map<String, String>>.toWordBank() = this.entries.associate { (la
         .toList()
 
     language to words.associateWith { it }
+}
+
+/**
+ * Within a single filter, every property must accept at least one value type that the properties before it
+ * do not already handle, otherwise it could never be selected for a value.
+ */
+fun validateFilterProperties(filterKey: String, properties: List<SearchQueryProperty<out Any>>) {
+    properties.forEachIndexed { index, property ->
+        val previous = properties.subList(0, index)
+        val valueTypes = property.valueDefinition.supportedValueTypes
+        val handledValueTypes = valueTypes.filter { valueType ->
+            isValueHandled(previous, valueType, property.valueDefinition.getDefinition(valueType).format)
+        }
+
+        if (handledValueTypes.isNotEmpty() && handledValueTypes.size >= valueTypes.size) {
+            throw IllegalArgumentException("Filter $filterKey: all supported value types are already handled by other properties: ${property.key}")
+        }
+    }
+}
+
+private fun isValueHandled(properties: List<SearchQueryProperty<out Any>>, valueType: KClass<out QueryValue<*>>, format: String?): Boolean {
+    // Find all properties that support the given value type
+    val matchingProperties = properties.filter { property ->
+        val valueDefinition = property.valueDefinition
+        valueDefinition.supportedValueTypes.contains(valueType) && valueDefinition.getDefinition(valueType).format == format
+    }
+
+    if (matchingProperties.isEmpty()) return false
+
+    val allowsArbitraryValues = when (valueType) {
+        StringValue::class -> matchingProperties.any { it.valueDefinition.provider?.strictValues != true }
+        else -> true
+    }
+
+    return allowsArbitraryValues
 }

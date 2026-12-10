@@ -8,21 +8,18 @@ import dev.cowzy.kuery.query.*
 import dev.cowzy.kuery.reflection.*
 import kotlin.reflect.*
 
-fun SearchQueryFilterBuilder.configurePrincipalSearchQueryFilters(
+fun QueryFilterBuilder.configurePrincipalSearchQueryProperties(
     printIdColumn: KProperty1<*, *>,
     printCardIdColumn: KProperty1<*, *>,
     findListBySlugAndUsername: suspend (User?, String, String?) -> ListDetails?,
     getUserLists: suspend (User) -> List<ListDetails>
 ) {
     val listSlugValueProvider = UserListValueProvider(findListBySlugAndUsername, getUserLists)
-    val listSlugProperty = ListSlugProperty(printIdColumn, printCardIdColumn)
-    val listIdProperty = ListIdProperty(printIdColumn, printCardIdColumn)
+    val listSlugProperty = ListSlugProperty(printIdColumn, printCardIdColumn).apply { this.isDynamic = true }
+    val listIdProperty = ListIdProperty(printIdColumn, printCardIdColumn).apply { this.isDynamic = true }
 
-    filter("list") {
-        dynamic(true)
-        property(listSlugProperty, listSlugValueProvider)
-        property(listIdProperty)
-    }
+    property(listSlugProperty, listSlugValueProvider)
+    property(listIdProperty)
 }
 
 fun SearchQuerySqlConfig.withPrincipalContext(game: GameType, printIdColumn: KProperty1<*, *>): SearchQuerySqlConfig {

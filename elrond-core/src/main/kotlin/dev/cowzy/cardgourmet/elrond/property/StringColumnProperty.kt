@@ -12,11 +12,13 @@ open class StringColumnProperty(
     private val simpleColumn: KProperty1<*, *>? = null,
     mapContainsToEquals: Boolean = false,
     descriptor: PropertyDescriptor,
+    key: String? = null
 ) : StringSearchQueryProperty(
     simplify = simpleColumn != null,
     affectedTables = arrayOf(column.table()),
     descriptor = descriptor,
-    mapContainsToEquals = mapContainsToEquals
+    mapContainsToEquals = mapContainsToEquals,
+    key = key
 ) {
 
     override val valueDefinition = QueryValueDefinition<QueryValue<*>> {

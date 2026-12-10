@@ -126,7 +126,7 @@ suspend inline fun <SearchFlag : Enum<SearchFlag>, reified DistinctMode> SearchQ
         preferredLanguage = config.preferredLanguage,
         filters = filterNames,
         filterExpressions = filterExpressions,
-        isDynamic = filters.any { it.isDynamic }
+        isDynamic = filters.any { it.properties.any { property -> property.isDynamic } }
     )
 }
 

@@ -1,5 +1,6 @@
 package dev.cowzy.cardgourmet.tcg.config.card.mtg
 
+import dev.cowzy.cardgourmet.chef.commons.model.GameType
 import dev.cowzy.cardgourmet.chef.commons.model.image.CardImage
 import dev.cowzy.cardgourmet.commons.database.Schemata
 import dev.cowzy.cardgourmet.chef.commons.model.card.mtg.*
@@ -111,11 +112,9 @@ fun applyMtgSortPostLanguage(query: SearchQuery<MtgCardSearchQueryFlag, TcgCardS
 
 fun createMtgCardBaseBuilder(
     config: SearchQuerySqlConfig,
-    builder: (SearchQuery<MtgCardSearchQueryFlag, TcgCardSearchQueryDistinctMode>, SearchQueryMode, SelectQueryBuilder, ExecutionContext) -> Unit = queryBuilder,
-    fallbackFilter: QueryFilter
+    builder: (SearchQuery<MtgCardSearchQueryFlag, TcgCardSearchQueryDistinctMode>, SearchQueryMode, SelectQueryBuilder, ExecutionContext) -> Unit = queryBuilder
 ): SearchQueryExecutorBuilder<MtgCardSearchQueryFlag, TcgCardSearchQueryDistinctMode> {
-    return SearchQueryExecutorBuilder<MtgCardSearchQueryFlag, TcgCardSearchQueryDistinctMode>(config)
-        .fallbackFilter(fallbackFilter)
+    return SearchQueryExecutorBuilder<MtgCardSearchQueryFlag, TcgCardSearchQueryDistinctMode>(config, GameType.MAGIC_THE_GATHERING)
         .flags(*MtgCardSearchQueryFlag.values())
         // TODO: distinct mode unique:art
         .distinctMode(TcgCardSearchQueryDistinctMode.UNIQUE_CARDS, MtgCard::id)
@@ -178,19 +177,15 @@ fun createMtgCardSearchQueryExecutor(
     providers: ValueProviderPool,
     transform: SearchQueryExecutorTransform? = null
 ): SearchQueryExecutor<MtgCardSearchQueryFlag, TcgCardSearchQueryDistinctMode> {
-    val builder = SearchQueryFilterBuilder(providers) {
-        configureBasicMtgCardFilters()
-        transform?.applyFilters?.invoke(this)
+    val filterBuilder = QueryFilterBuilder(providers).apply {
+        configureBasicMtgCardProperties()
+        transform?.applyProperties?.invoke(this)
     }
-
-    val filters = builder.build()
-    val defaultFilter = filters.single { it.keywords.contains("name") }
 
     return createMtgCardBaseBuilder(
         transform?.transformConfig?.invoke(mtgBasicSearchQueryConfig) ?: mtgBasicSearchQueryConfig,
-        queryBuilder,
-        defaultFilter
-    ).filters(filters).build()
+        queryBuilder
+    ).properties(filterBuilder.properties).build()
 }
 
 fun <T : Enum<T>> Iterable<T>.firstOfOrNull(values: Collection<T>) = this.firstOrNull { values.contains(it) }

@@ -1,5 +1,6 @@
 package dev.cowzy.cardgourmet.tcg.config.card.dlc
 
+import dev.cowzy.cardgourmet.chef.commons.model.GameType
 import dev.cowzy.cardgourmet.chef.commons.model.card.dlc.*
 import dev.cowzy.cardgourmet.chef.commons.model.image.*
 import dev.cowzy.cardgourmet.chef.commons.model.set.dlc.*
@@ -56,11 +57,9 @@ fun applyDlcSort(query: SearchQuery<DlcCardSearchQueryFlag, TcgCardSearchQueryDi
 
 fun createDlcCardBaseBuilder(
     config: SearchQuerySqlConfig,
-    builder: (SearchQuery<DlcCardSearchQueryFlag, TcgCardSearchQueryDistinctMode>, SearchQueryMode, SelectQueryBuilder, ExecutionContext) -> Unit = queryBuilder,
-    fallbackFilter: QueryFilter
+    builder: (SearchQuery<DlcCardSearchQueryFlag, TcgCardSearchQueryDistinctMode>, SearchQueryMode, SelectQueryBuilder, ExecutionContext) -> Unit = queryBuilder
 ): SearchQueryExecutorBuilder<DlcCardSearchQueryFlag, TcgCardSearchQueryDistinctMode> {
-    return SearchQueryExecutorBuilder<DlcCardSearchQueryFlag, TcgCardSearchQueryDistinctMode>(config)
-        .fallbackFilter(fallbackFilter)
+    return SearchQueryExecutorBuilder<DlcCardSearchQueryFlag, TcgCardSearchQueryDistinctMode>(config, GameType.DISNEY_LORCANA)
         .flags(*DlcCardSearchQueryFlag.values())
         // TODO: distinct mode unique:art
         .distinctMode(TcgCardSearchQueryDistinctMode.UNIQUE_CARDS, DlcCard::id)
@@ -96,19 +95,13 @@ fun createDlcCardSearchQueryExecutor(
     providers: ValueProviderPool,
     transform: SearchQueryExecutorTransform? = null
 ): SearchQueryExecutor<DlcCardSearchQueryFlag, TcgCardSearchQueryDistinctMode> {
-    val builder = SearchQueryFilterBuilder(providers) {
-        configureBasicDlcCardFilters()
-        transform?.applyFilters?.invoke(this)
+    val builder = QueryFilterBuilder(providers).apply {
+        configureBasicDlcCardProperties()
+        transform?.applyProperties?.invoke(this)
     }
-
-    val filters = builder.build()
-    val defaultFilter = filters.single { it.keywords.contains("name") }
 
     return createDlcCardBaseBuilder(
         transform?.transformConfig?.invoke(dlcBasicCardSearchQueryConfig) ?: dlcBasicCardSearchQueryConfig,
-        queryBuilder,
-        defaultFilter
-    )
-        .filters(filters)
-        .build()
+        queryBuilder
+    ).properties(builder.properties).build()
 }
