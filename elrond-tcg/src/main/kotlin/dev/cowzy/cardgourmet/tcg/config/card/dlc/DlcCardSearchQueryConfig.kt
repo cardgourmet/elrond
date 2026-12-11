@@ -87,17 +87,13 @@ fun QueryFilterBuilder.configureBasicDlcCardProperties() {
         DlcPrintTranslation::language,
         AvailableInDescriptor(propertyKeys.PRINT),
         "print_language",
-        display = { value, i18n, locale ->
-            i18n.translate(locale, "${Strings.Query.Dlc.Language.KEY}.${value.getSerialName()}")
-        })
+    )
 
     enum<DlcLanguage>(
         DlcCardTranslation::language,
         AvailableInDescriptor(propertyKeys.CARD),
         "card_language",
-        display = { value, i18n, locale ->
-            i18n.translate(locale, "${Strings.Query.Dlc.Language.KEY}.${value.getSerialName()}")
-        })
+    )
 
     stringArrayAndCardinality(DlcCard::keywords, propertyKeys.KEYWORD_COUNT, propertyKeys.KEYWORD)
 

@@ -17,6 +17,7 @@ class ElrondLocalizationService(
         val type: ElrondTranslationReferenceType,
         val game: GameType?,
         val referenceId: String,
+        val key: String? = null,
         val field: (ElrondTranslationDetails) -> String?,
     )
 
@@ -70,13 +71,19 @@ class ElrondLocalizationService(
                 }
             }
 
+            // query.<game>.value.<type>.<input>, e.g. query.mtg.value.mtg_language.de
+            parts.size >= 5 && parts[2] == "value" -> {
+                val keyGame = parseGame(parts[1]) ?: return null
+                Reference(ElrondTranslationReferenceType.VALUE, keyGame, parts[3], parts.drop(4).joinToString(".")) { it.title }
+            }
+
             else -> null
         }
     }
 
     private fun parseGame(serialName: String) = GameType.values().firstOrNull { it.getSerialName() == serialName }
 
-    private fun Reference.lookup(locale: String): String? = store.find(type, game, referenceId, locale)?.let(field)
+    private fun Reference.lookup(locale: String): String? = store.find(type, game, referenceId, locale, key)?.let(field)
 
     private fun String.format(parameters: List<Any?>): String {
         return PLACEHOLDER.replace(this) { match ->

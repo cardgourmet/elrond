@@ -223,12 +223,13 @@ private suspend fun <T : WhereQueryBuilder<T>> T.applyExpression(
             this.applyExpression(QueryExpressionGroup(
                 expression.properties.map {
                     ValueLeafQueryExpression(
-                        expression.filter,
-                        it.property,
-                        it.operator,
-                        it.value,
-                        false,
-                        expression.valueToken,
+                        filter = expression.filter,
+                        property = it.property,
+                        operator = it.operator,
+                        value = it.value,
+                        negate = false,
+                        valueToken = expression.valueToken,
+                        providedValue = it.providedValue,
                     )
                 },
                 LogicalOperator.OR,

@@ -9,7 +9,6 @@ import dev.cowzy.cardgourmet.chef.commons.model.set.pcg.PcgEra
 import dev.cowzy.cardgourmet.chef.commons.model.set.pcg.PcgSet
 import dev.cowzy.cardgourmet.chef.commons.model.set.pcg.PcgSetTranslation
 import dev.cowzy.cardgourmet.chef.commons.model.set.pcg.PcgSetType
-import dev.cowzy.cardgourmet.commons.getSerialName
 import dev.cowzy.cardgourmet.commons.i18n.Strings
 import dev.cowzy.cardgourmet.elrond.SearchQueryOperator
 import dev.cowzy.cardgourmet.elrond.config.*
@@ -100,9 +99,6 @@ fun QueryFilterBuilder.configureBasicPcgCardProperties() {
         AvailableInDescriptor(propertyKeys.PRINT),
         "print_language",
         aliasResolver = { it.keys },
-        display = { value, i18n, locale ->
-            i18n.translate(locale, "${Strings.Query.Pcg.Languages.KEY}.${value.getSerialName()}")
-        }
     )
 
     enum<PcgLanguage>(
@@ -110,9 +106,6 @@ fun QueryFilterBuilder.configureBasicPcgCardProperties() {
         AvailableInDescriptor(propertyKeys.PRINT),
         "card_language",
         aliasResolver = { it.keys },
-        display = { value, i18n, locale ->
-            i18n.translate(locale, "${Strings.Query.Pcg.Languages.KEY}.${value.getSerialName()}")
-        }
     )
 
     simpleString(PcgPrintTranslation::flavorText, PcgPrintTranslation::simpleFlavorText, propertyKeys.FLAVOR_TEXT)

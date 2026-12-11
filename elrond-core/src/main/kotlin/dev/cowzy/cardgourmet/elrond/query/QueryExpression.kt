@@ -4,6 +4,7 @@ import dev.cowzy.cardgourmet.commons.getSerialName
 import dev.cowzy.cardgourmet.elrond.*
 import dev.cowzy.cardgourmet.elrond.property.SearchQueryProperty
 import dev.cowzy.cardgourmet.elrond.tokenizer.*
+import dev.cowzy.cardgourmet.elrond.values.ProvidedValue
 
 sealed class QueryExpression(var negate: Boolean, val rawValue: String? = null)
 
@@ -32,7 +33,9 @@ class ValueLeafQueryExpression(
     val value: Any,
     negate: Boolean,
     val valueToken: ValueToken,
-    rawValue: String? = null
+    rawValue: String? = null,
+    /** The provider's value the query matched, null when the value was not provided. */
+    val providedValue: ProvidedValue<*>? = null
 ) : PropertyQueryExpression(filter, property, operator, negate, rawValue)
 
 class MultiValueLeafQueryExpression(
@@ -47,7 +50,8 @@ class MultiValueLeafQueryExpression(
 class MultiValueLeafProperty(
     val property: SearchQueryProperty<Any>,
     val operator: SearchQueryOperator,
-    val value: Any
+    val value: Any,
+    val providedValue: ProvidedValue<*>? = null
 )
 
 class FilterLeafQueryExpression(
@@ -71,7 +75,7 @@ private fun <T : QueryExpression> T.invert(): T {
     return when (this) {
         is BooleanQueryExpression -> BooleanQueryExpression(!this.negate)
         is QueryExpressionGroup -> QueryExpressionGroup(this.children.map { it.invert() }, this.operator.invert(), !this.negate)
-        is ValueLeafQueryExpression -> ValueLeafQueryExpression(this.filter, this.property, this.operator, this.value, !this.negate, this.valueToken, this.rawValue)
+        is ValueLeafQueryExpression -> ValueLeafQueryExpression(this.filter, this.property, this.operator, this.value, !this.negate, this.valueToken, this.rawValue, this.providedValue)
         is FilterLeafQueryExpression -> FilterLeafQueryExpression(this.filter, this.property, this.operator, this.otherFilter, this.otherProperty, !this.negate, this.rawValue)
         else -> throw IllegalArgumentException("Unsupported expression type: ${this::class.simpleName}")
     } as T

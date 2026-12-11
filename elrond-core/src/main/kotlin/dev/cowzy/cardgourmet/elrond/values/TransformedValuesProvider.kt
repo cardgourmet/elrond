@@ -25,7 +25,8 @@ class TransformedValuesProvider<Input : Any, Output : Any>(
             resolvesTo = ResolvedValue(
                 value = transform(it.resolvesTo.value),
                 display = it.resolvesTo.display,
-                operator = it.resolvesTo.operator
+                operator = it.resolvesTo.operator,
+                displays = it.resolvesTo.displays
             ),
             languages = it.languages
         )

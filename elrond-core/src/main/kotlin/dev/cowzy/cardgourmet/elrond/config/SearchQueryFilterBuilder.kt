@@ -249,12 +249,14 @@ class QueryFilterBuilder(
         column: KProperty1<*, List<*>?>,
         propertyKey: String,
         mappings: Map<String, Pair<Number, SearchQueryOperator?>>? = null,
-        mappingsType: String = "string",
+        /** The value type of the mappings, required with them, e.g. `color_count`. Translations are keyed by it. */
+        mappingsType: String? = null,
         distinctValues: Boolean = false,
         key: String? = null
     ) {
+        require(mappings == null || mappingsType != null) { "Cardinality mappings need a value type" }
         val configureProvider: (ValueProviderBuilder<Number>.() -> Unit)? = mappings?.let {
-            { valuesWithOperator(mappings, mappingsType) }
+            { valuesWithOperator(mappings, mappingsType!!) }
         }
 
         property(ArrayCardinalityProperty(column, distinctValues = distinctValues, propertyKey = propertyKey, key = key), configureProvider)
@@ -264,11 +266,13 @@ class QueryFilterBuilder(
         vararg columns: KProperty1<*, List<*>?>,
         propertyKey: String,
         mappings: Map<String, Pair<Number, SearchQueryOperator?>>? = null,
-        mappingsType: String = "string",
+        /** The value type of the mappings, required with them, e.g. `color_count`. Translations are keyed by it. */
+        mappingsType: String? = null,
         distinctValues: Boolean = false
     ) {
+        require(mappings == null || mappingsType != null) { "Cardinality mappings need a value type" }
         val configureProvider: (ValueProviderBuilder<Number>.() -> Unit)? = mappings?.let {
-            { valuesWithOperator(mappings, mappingsType) }
+            { valuesWithOperator(mappings, mappingsType!!) }
         }
 
         property(ArrayCardinalityProperty(columns = columns, distinctValues = distinctValues, propertyKey = propertyKey), configureProvider)

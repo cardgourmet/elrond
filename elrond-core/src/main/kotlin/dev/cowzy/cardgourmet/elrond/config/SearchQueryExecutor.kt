@@ -1,6 +1,7 @@
 package dev.cowzy.cardgourmet.elrond.config
 
 import dev.cowzy.cardgourmet.chef.commons.model.GameType
+import dev.cowzy.cardgourmet.commons.i18n.UserLanguage
 import dev.cowzy.cardgourmet.commons.toSimpleString
 import dev.cowzy.cardgourmet.elrond.*
 import dev.cowzy.cardgourmet.elrond.database.ElrondFilter
@@ -234,7 +235,8 @@ open class SearchQueryExecutor<SearchFlag : Enum<SearchFlag>, DistinctMode : Enu
         query: String?,
         preferredLanguage: String? = null,
         type: String? = null,
-        operator: SearchQueryOperator? = null
+        operator: SearchQueryOperator? = null,
+        locale: UserLanguage? = null,
     ): FilterValues? {
         val filter = this.filters.firstOrNull { it.keywords.contains(keyword.lowercase()) } ?: return null
 
@@ -299,7 +301,7 @@ open class SearchQueryExecutor<SearchFlag : Enum<SearchFlag>, DistinctMode : Enu
             values = providedValues.map { value ->
                 FilterValue(
                     value = value.input,
-                    displayValue = value.input,
+                    displayValue = locale?.let { value.resolvesTo.translatedDisplay(it) } ?: value.input,
                     type = value.type,
                     aliases = value.aliases.sorted().takeIf { it.isNotEmpty() },
                     resolvesTo = value.resolvesTo.display.takeIf { !value.resolvesTo.display.equals(value.input, ignoreCase = true) },

@@ -6,6 +6,7 @@ import dev.cowzy.cardgourmet.elrond.config.SearchQueryExecutor
 import dev.cowzy.cardgourmet.elrond.property.SearchQueryProperty
 import dev.cowzy.cardgourmet.elrond.property.StaticSearchQueryProperty
 import dev.cowzy.cardgourmet.elrond.tokenizer.*
+import dev.cowzy.cardgourmet.elrond.values.ProvidedValue
 import dev.cowzy.kuery.Order
 import kotlin.reflect.KClass
 import kotlin.text.replace
@@ -345,6 +346,9 @@ private suspend fun QueryToken.parseQueryExpression(
                         this.toString()
                     )
                 } else {
+                    // The provider's value each property matched, so explanations can show its translated display.
+                    val providedValues = mutableMapOf<SearchQueryProperty<*>, ProvidedValue<*>>()
+
                     val propertyCandidates = filter.properties.mapNotNull inner@{ prop ->
                         val supportsValueType = prop.valueDefinition.supportedValueTypes.any { it.isInstance(value) }
                         val supportsValueMappings =
@@ -361,6 +365,7 @@ private suspend fun QueryToken.parseQueryExpression(
                                     else -> operator
                                 }
 
+                                providedValues[prop] = matchingValue
                                 return@inner prop to (matchingValue.resolvesTo.value to mappedOperator)
                             }
 
@@ -429,20 +434,22 @@ private suspend fun QueryToken.parseQueryExpression(
                         val property = validProperties.single()
 
                         ValueLeafQueryExpression(
-                            filter,
-                            property.first as SearchQueryProperty<Any>,
-                            property.second.second ?: operator,
-                            property.second.first,
-                            negated,
+                            filter = filter,
+                            property = property.first as SearchQueryProperty<Any>,
+                            operator = property.second.second ?: operator,
+                            value = property.second.first,
+                            negate = negated,
                             valueToken = this.value,
-                            rawValue = this.toString()
+                            rawValue = this.toString(),
+                            providedValue = providedValues[property.first]
                         )
                     } else {
                         val properties = validProperties.map { (prop, value) ->
                             MultiValueLeafProperty(
                                 prop as SearchQueryProperty<Any>,
                                 value.second ?: operator,
-                                value.first
+                                value.first,
+                                providedValues[prop]
                             )
                         }
 

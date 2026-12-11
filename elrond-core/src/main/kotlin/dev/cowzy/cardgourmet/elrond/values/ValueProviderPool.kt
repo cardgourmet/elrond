@@ -4,7 +4,10 @@ import dev.cowzy.cardgourmet.commons.database.SqlDatabasePool
 import dev.cowzy.kuery.reflection.columnName
 import kotlin.reflect.KProperty1
 
-class ValueProviderPool(private val dbPool: SqlDatabasePool) {
+class ValueProviderPool(
+    private val dbPool: SqlDatabasePool,
+    private val translations: ValueTranslations = ValueTranslations.NONE,
+) {
 
     private val providers = mutableMapOf<String, ValueProvider<*>>()
 
@@ -14,6 +17,7 @@ class ValueProviderPool(private val dbPool: SqlDatabasePool) {
         if (existingProvider != null) return existingProvider
 
         val provider = compute(dbPool)
+        if (provider is StaticValueProvider<T>) provider.translations = translations
         this.providers[key] = provider
         return provider
     }

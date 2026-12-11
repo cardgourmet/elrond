@@ -10,10 +10,13 @@ class StaticValueProvider<T : Any>(
     applyValues: suspend (ValueGroup<T>) -> Unit
 ) : ValueProvider<T>(strictValues) {
 
+    /** Set by [ValueProviderPool], read on every cache refresh. */
+    internal var translations: ValueTranslations = ValueTranslations.NONE
+
     private val cache = ValueCache(ttl) {
         val valueGroup = ValueGroup<T>()
         applyValues(valueGroup)
-        valueGroup.getValues()
+        valueGroup.getValues().map { translate(it) }
     }
 
     constructor(
@@ -33,5 +36,17 @@ class StaticValueProvider<T : Any>(
     }
 
     override suspend fun findValue(attributes: ContextAttributes, value: String): ProvidedValue<T>? = cache.find(value.trim())
+
+    private fun translate(value: ProvidedValue<T>): ProvidedValue<T> {
+        val displays = translations.get(value.type, value.input).filterValues { it.isNotBlank() }
+        if (displays.isEmpty()) return value
+
+        displays.values.forEach { display ->
+            val known = display.equals(value.input, ignoreCase = true) || value.aliases.any { it.equals(display, ignoreCase = true) }
+            if (!known) value.aliases.add(display)
+        }
+
+        return value.copy(resolvesTo = value.resolvesTo.copy(displays = displays))
+    }
 
 }

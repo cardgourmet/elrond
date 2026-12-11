@@ -108,7 +108,7 @@ private fun ValueProviderBuilder<List<ManaValue>>.manaValues() {
         transform = { it.colors.map(::ConcreteManaValue) }
     )
 
-    values(mapOf("all" to MtgManaType.colors.map(::ConcreteManaValue)), "string")
+    values(mapOf("all" to MtgManaType.colors.map(::ConcreteManaValue)), "color_nickname")
 }
 
 fun QueryFilterBuilder.configureBasicMtgCardProperties() {
@@ -121,7 +121,7 @@ fun QueryFilterBuilder.configureBasicMtgCardProperties() {
     property(MtgManaDisplayProperty())
     property(MtgDevotionProperty())
 
-    cardinality(MtgCardFace::colors, mtgPropertyKeys.COLOR_COUNT, manaCardinalityMappingsWithColorless)
+    cardinality(MtgCardFace::colors, mtgPropertyKeys.COLOR_COUNT, manaCardinalityMappingsWithColorless, "color_count")
     property(
         MtgManaArrayColumnProperty(
             MtgCardFace::colors,
@@ -139,6 +139,7 @@ fun QueryFilterBuilder.configureBasicMtgCardProperties() {
         MtgCardFace::producesMana,
         mtgPropertyKeys.PRODUCED_MANA_COUNT,
         manaCardinalityMappings,
+        "color_count",
         distinctValues = true
     )
     property(
@@ -154,7 +155,7 @@ fun QueryFilterBuilder.configureBasicMtgCardProperties() {
         manaValues()
     }
 
-    cardinality(MtgCard::colorIdentity, mtgPropertyKeys.COLOR_IDENTITY_COUNT, manaCardinalityMappingsWithColorless)
+    cardinality(MtgCard::colorIdentity, mtgPropertyKeys.COLOR_IDENTITY_COUNT, manaCardinalityMappingsWithColorless, "color_count")
     property(
         MtgManaArrayColumnProperty(
             MtgCard::colorIdentity,
@@ -172,7 +173,8 @@ fun QueryFilterBuilder.configureBasicMtgCardProperties() {
     cardinality(
         MtgCardFace::colorIndicator,
         mtgPropertyKeys.COLOR_INDICATOR_COUNT,
-        manaCardinalityMappingsWithColorless
+        manaCardinalityMappingsWithColorless,
+        "color_count"
     )
     property(
         MtgManaArrayColumnProperty(
@@ -361,18 +363,13 @@ fun QueryFilterBuilder.configureBasicMtgCardProperties() {
         AvailableInDescriptor(propertyKeys.PRINT),
         "print_language",
         aliasResolver = { it.keys },
-        display = { value, i18n, locale ->
-            i18n.translate(locale, "${Strings.Query.Mtg.Language.KEY}.${value.getSerialName()}")
-        }
     )
 
     enum<MtgLanguage>(
         MtgCardFaceTranslation::language,
         AvailableInDescriptor(propertyKeys.CARD),
         "card_language",
-        display = { value, i18n, locale ->
-            i18n.translate(locale, "${Strings.Query.Dlc.Language.KEY}.${value.getSerialName()}")
-        })
+    )
 
     numeric(MtgPrintPrice::priceEur, propertyKeys.PRICE_EUR)
     numeric(MtgPrintPrice::priceUsd, propertyKeys.PRICE_USD)

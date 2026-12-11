@@ -34,12 +34,13 @@ suspend fun QueryExpression.explainCondition(
             QueryExpressionGroup(
                 this.properties.map {
                     ValueLeafQueryExpression(
-                        this.filter,
-                        it.property,
-                        it.operator,
-                        it.value,
-                        false,
-                        this.valueToken,
+                        filter = this.filter,
+                        property = it.property,
+                        operator = it.operator,
+                        value = it.value,
+                        negate = false,
+                        valueToken = this.valueToken,
+                        providedValue = it.providedValue,
                     )
                 },
                 LogicalOperator.OR,
