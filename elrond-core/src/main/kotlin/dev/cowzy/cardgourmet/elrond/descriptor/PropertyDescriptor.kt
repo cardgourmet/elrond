@@ -17,7 +17,9 @@ abstract class PropertyDescriptor(val propertyKey: String) {
         distinctMode: SearchQueryDistinctMode
     ): String
 
-    fun getProperty(locale: UserLanguage, i18n: LocalizationService): String = i18n.translate(locale, propertyKey)
+    fun getProperty(locale: UserLanguage, i18n: LocalizationService): String {
+        return translatePhrase(locale, i18n, propertyKey)
+    }
 
     suspend fun getValue(expression: PropertyQueryExpression, locale: UserLanguage, i18n: LocalizationService): String {
         return when (expression) {
@@ -26,9 +28,26 @@ abstract class PropertyDescriptor(val propertyKey: String) {
             }
 
             is FilterLeafQueryExpression -> {
-                expression.otherProperty.descriptor.getProperty(locale, i18n)
+                // Every case form, so the template can pick one, e.g. the German dative in "{1} = {2|2} ist".
+                translatePhraseCases(locale, i18n, expression.otherProperty.descriptor.propertyKey)
             }
         }
+    }
+
+    companion object {
+
+        const val CASE_SEPARATOR = "|"
+
+        fun translatePhrase(locale: UserLanguage, i18n: LocalizationService, key: String): String {
+            return emphasize(i18n.translate(locale, key).substringBefore(CASE_SEPARATOR))
+        }
+
+        fun translatePhraseCases(locale: UserLanguage, i18n: LocalizationService, key: String): String {
+            return i18n.translate(locale, key).split(CASE_SEPARATOR).joinToString(CASE_SEPARATOR) { emphasize(it) }
+        }
+
+        private fun emphasize(phrase: String) = "_${phrase.trim()}_"
+
     }
 
 }

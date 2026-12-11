@@ -1,13 +1,9 @@
 package dev.cowzy.cardgourmet.elrond.user.property.list
 
-import dev.cowzy.cardgourmet.commons.i18n.LocalizationService
-import dev.cowzy.cardgourmet.commons.i18n.Strings
-import dev.cowzy.cardgourmet.commons.i18n.UserLanguage
-import dev.cowzy.cardgourmet.elrond.descriptor.PropertyDescriptor
-import dev.cowzy.cardgourmet.elrond.query.PropertyQueryExpression
-import dev.cowzy.cardgourmet.elrond.query.SearchQueryDistinctMode
-import dev.cowzy.cardgourmet.elrond.query.ValueLeafQueryExpression
-import dev.cowzy.cardgourmet.tcg.config.card.TcgCardSearchQueryDistinctMode
+import dev.cowzy.cardgourmet.commons.i18n.*
+import dev.cowzy.cardgourmet.elrond.descriptor.*
+import dev.cowzy.cardgourmet.elrond.query.*
+import dev.cowzy.cardgourmet.tcg.config.card.*
 
 class ListDescriptor(propertyKey: String) : PropertyDescriptor(propertyKey) {
 
@@ -44,8 +40,8 @@ class ListDescriptor(propertyKey: String) : PropertyDescriptor(propertyKey) {
         }
 
         return when (negated) {
-            true -> i18n.translate(locale, "query.comparison.contained_in.false", i18n.translate(locale, subjectKey), value)
-            false -> i18n.translate(locale, "query.comparison.contained_in.true", i18n.translate(locale, subjectKey), value)
+            true -> i18n.translate(locale, "query.comparison.contained_in.false", translatePhrase(locale, i18n, subjectKey), value)
+            false -> i18n.translate(locale, "query.comparison.contained_in.true", translatePhrase(locale, i18n, subjectKey), value)
         }
     }
 
