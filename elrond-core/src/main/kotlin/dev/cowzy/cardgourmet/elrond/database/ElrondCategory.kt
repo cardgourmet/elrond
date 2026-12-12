@@ -15,7 +15,6 @@ data class ElrondCategory(
     val id: UUID,
     val game: GameType,
     val name: String,
-    val properties: List<String>,
     val orderIndex: Int,
     @Serializable(with = OffsetDateTimeSerializer::class)
     val createdAt: OffsetDateTime,

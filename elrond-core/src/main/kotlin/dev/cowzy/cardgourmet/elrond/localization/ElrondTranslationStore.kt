@@ -22,6 +22,7 @@ class ElrondTranslationStore {
         val filterIds: Map<GameType, Map<String, String>>
     )
 
+    @Volatile
     private var snapshot = Snapshot(emptyMap(), emptyMap())
 
     fun refresh(connection: Connection) {
