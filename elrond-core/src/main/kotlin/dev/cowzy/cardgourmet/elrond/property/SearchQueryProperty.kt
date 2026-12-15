@@ -18,6 +18,7 @@ abstract class SearchQueryProperty<OutputType : Any>(
 ) {
 
     val key: String = key ?: descriptor.propertyKey.split(".").last()
+    var isDynamic = false
 
     var handleJoinedAnd = false
     var handleJoinedOr = false

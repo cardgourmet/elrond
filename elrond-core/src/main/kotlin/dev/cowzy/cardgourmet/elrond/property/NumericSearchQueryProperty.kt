@@ -8,12 +8,14 @@ import kotlin.reflect.KClass
 
 abstract class NumericSearchQueryProperty(
     affectedTables: Array<KClass<*>>,
-    descriptorSubjectKey: String
+    descriptorSubjectKey: String,
+    key: String? = null
 ) : SearchQueryProperty<Number>(
     supportedOperators = numericQueryOperators,
     comparableTo = arrayOf(NumericSearchQueryProperty::class),
     affectedTables = affectedTables,
-    descriptor = NumericDescriptor(descriptorSubjectKey)
+    descriptor = NumericDescriptor(descriptorSubjectKey),
+    key = key
 ) {
 
     override val valueDefinition = QueryValueDefinition {

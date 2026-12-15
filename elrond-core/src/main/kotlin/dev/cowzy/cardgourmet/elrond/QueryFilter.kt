@@ -8,5 +8,5 @@ class QueryFilter(
     val properties: List<SearchQueryProperty<out Any>>,
     val ignoreReferenceKeywords: Set<String>,
     val inverted: Boolean,
-    val isDynamic: Boolean
+    val isFallbackFilter: Boolean
 )

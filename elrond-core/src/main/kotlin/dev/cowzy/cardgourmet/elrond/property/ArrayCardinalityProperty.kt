@@ -7,10 +7,12 @@ import kotlin.reflect.KProperty1
 class ArrayCardinalityProperty(
     private vararg val columns: KProperty1<*, *>,
     private val distinctValues: Boolean = false,
-    propertyKey: String
+    propertyKey: String,
+    key: String? = null
 ) : NumericSearchQueryProperty(
     affectedTables = columns.map { it.table() }.distinct().toTypedArray(),
-    descriptorSubjectKey = propertyKey
+    descriptorSubjectKey = propertyKey,
+    key = key
 ) {
 
     override val valueDefinition = QueryValueDefinition {

@@ -1,12 +1,12 @@
 package dev.cowzy.cardgourmet.tcg.config.card.pcg
 
+import dev.cowzy.cardgourmet.chef.commons.model.GameType
 import dev.cowzy.cardgourmet.chef.commons.model.image.CardImage
 import dev.cowzy.cardgourmet.chef.commons.model.card.pcg.PcgCard
 import dev.cowzy.cardgourmet.chef.commons.model.card.pcg.PcgCardTranslation
 import dev.cowzy.cardgourmet.chef.commons.model.card.pcg.PcgPrint
 import dev.cowzy.cardgourmet.chef.commons.model.set.pcg.PcgSet
 import dev.cowzy.cardgourmet.elrond.ExecutionContext
-import dev.cowzy.cardgourmet.elrond.QueryFilter
 import dev.cowzy.cardgourmet.elrond.config.*
 import dev.cowzy.cardgourmet.elrond.query.BooleanQueryExpression
 import dev.cowzy.cardgourmet.elrond.query.SearchQuery
@@ -63,11 +63,9 @@ fun applyPcgSort(query: SearchQuery<PcgCardSearchQueryFlag, TcgCardSearchQueryDi
 
 fun createPcgCardBaseBuilder(
     config: SearchQuerySqlConfig,
-    builder: (SearchQuery<PcgCardSearchQueryFlag, TcgCardSearchQueryDistinctMode>, SearchQueryMode, SelectQueryBuilder, ExecutionContext) -> Unit = queryBuilder,
-    fallbackFilter: QueryFilter
+    builder: (SearchQuery<PcgCardSearchQueryFlag, TcgCardSearchQueryDistinctMode>, SearchQueryMode, SelectQueryBuilder, ExecutionContext) -> Unit = queryBuilder
 ): SearchQueryExecutorBuilder<PcgCardSearchQueryFlag, TcgCardSearchQueryDistinctMode> {
-    return SearchQueryExecutorBuilder<PcgCardSearchQueryFlag, TcgCardSearchQueryDistinctMode>(config)
-        .fallbackFilter(fallbackFilter)
+    return SearchQueryExecutorBuilder<PcgCardSearchQueryFlag, TcgCardSearchQueryDistinctMode>(config, GameType.POKEMON_CARD_GAME)
         .flags(*PcgCardSearchQueryFlag.values())
         // TODO: distinct mode unique:art
         .distinctMode(TcgCardSearchQueryDistinctMode.UNIQUE_CARDS, PcgCard::id)
@@ -103,19 +101,13 @@ fun createPcgCardSearchQueryExecutor(
     providers: ValueProviderPool,
     transform: SearchQueryExecutorTransform? = null
 ): SearchQueryExecutor<PcgCardSearchQueryFlag, TcgCardSearchQueryDistinctMode> {
-    val builder = SearchQueryFilterBuilder(providers) {
-        configureBasicPcgCardFilters()
-        transform?.applyFilters?.invoke(this)
+    val builder = QueryFilterBuilder(providers).apply {
+        configureBasicPcgCardProperties()
+        transform?.applyProperties?.invoke(this)
     }
-
-    val filters = builder.build()
-    val defaultFilter = filters.single { it.keywords.contains("name") }
 
     return createPcgCardBaseBuilder(
         transform?.transformConfig?.invoke(pcgBasicCardSearchQueryConfig) ?: pcgBasicCardSearchQueryConfig,
-        queryBuilder,
-        defaultFilter
-    )
-        .filters(filters)
-        .build()
+        queryBuilder
+    ).properties(builder.properties).build()
 }

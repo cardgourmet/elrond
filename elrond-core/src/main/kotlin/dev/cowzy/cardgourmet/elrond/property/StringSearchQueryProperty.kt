@@ -12,10 +12,12 @@ abstract class StringSearchQueryProperty(
     private val simplify: Boolean = false,
     private val mapContainsToEquals: Boolean = false,
     descriptor: PropertyDescriptor,
+    key: String? = null
 ) : SearchQueryProperty<QueryValue<*>>(
     supportedOperators = stringQueryOperators,
     affectedTables = affectedTables,
-    descriptor = descriptor
+    descriptor = descriptor,
+    key = key
 ) {
 
     override val valueDefinition = QueryValueDefinition<QueryValue<*>> {
