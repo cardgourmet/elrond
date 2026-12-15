@@ -15,13 +15,7 @@ data class ResolvedValue<T : Any>(
     val display: String,
     val value: T,
     val operator: SearchQueryOperator?,
-    /** Translated displays per UI locale, see [ValueTranslations]. Empty when the value is not translated. */
     val displays: Map<UserLanguage, String> = emptyMap(),
 ) {
-
-    /** The translated display in the locale, else in English, else null. */
-    fun translatedDisplay(locale: UserLanguage): String? {
-        return displays[locale] ?: displays[UserLanguage.ENGLISH]
-    }
-
+    fun translatedDisplay(locale: UserLanguage): String? = displays[locale] ?: displays[UserLanguage.ENGLISH]
 }

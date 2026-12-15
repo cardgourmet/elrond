@@ -27,13 +27,6 @@
       "without_condition": "{1}.",
       "with_condition_singular": "{1}, bei der {2}.",
       "with_condition_plural": "{1}, bei denen {2}."
-    },
-    "entries": {
-      "singular": "{1} Eintrag",
-      "plural": "{1} Einträge",
-      "without_condition": "{1}.",
-      "with_condition_singular": "{1}, bei dem {2}.",
-      "with_condition_plural": "{1}, bei denen {2}."
     }
   },
   "skeleton": {
@@ -44,18 +37,6 @@
   "operator": {
     "and": "{1} und {2}",
     "or": "{1} oder {2}"
-  },
-  "property": {
-    "face": "die Seite",
-    "language": "die Sprache",
-    "language_count": "die Anzahl der Sprachen|der Anzahl der Sprachen",
-    "card_language": "die Karten-Sprache",
-    "print_language": "die Print-Sprache",
-    "created_at": "das Erstellungs-Datum|dem Erstellungs-Datum",
-    "updated_at": "das Aktualisierungs-Datum|dem Aktualisierungs-Datum",
-    "user_card_id": "die Benutzer-Karten-ID",
-    "user_id": "die Benutzer-ID",
-    "username": "der Benutzername"
   },
   "comparison": {
     "numeric": {
@@ -85,22 +66,6 @@
     "available_in": {
       "true": "{1} in {2} verfügbar ist",
       "false": "{1} nicht in {2} verfügbar ist"
-    },
-    "is_set": {
-      "true": "{1} gesetzt ist",
-      "false": "{1} nicht gesetzt ist"
-    },
-    "is_similar": {
-      "true": "{1} ähnlich zu {2} ist",
-      "false": "{1} nicht ähnlich zu {2} ist"
-    },
-    "has_image": {
-      "true": "ein Bild verfügbar ist",
-      "false": "kein Bild verfügbar ist"
-    },
-    "has_art_crop": {
-      "true": "ein Art-Crop verfügbar ist",
-      "false": "kein Art-Crop verfügbar ist"
     },
     "contained_in": {
       "true": "{1} in {2} enthalten ist",

@@ -1,7 +1,4 @@
 {
-  "property": {
-    "attack_count": "der Anzahl der Angriffe"
-  },
   "comparison": {
     "weak_against": {
       "true": "{1} ist schwach gegen {2}",

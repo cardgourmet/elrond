@@ -11,8 +11,6 @@ import dev.cowzy.kuery.reflection.table
 import java.util.*
 import kotlin.reflect.KProperty1
 
-data class UserListKey(val slug: String, val username: String?)
-
 class ListSlugProperty(
     private val printIdColumn: KProperty1<*, *>,
     private val printCardIdColumn: KProperty1<*, *>,

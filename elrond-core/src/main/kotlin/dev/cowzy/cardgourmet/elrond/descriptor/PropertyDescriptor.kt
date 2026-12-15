@@ -32,7 +32,6 @@ abstract class PropertyDescriptor(val propertyKey: String) {
             }
 
             is FilterLeafQueryExpression -> {
-                // Every case form, so the template can pick one, e.g. the German dative in "{1} = {2|2} ist".
                 translatePhraseCases(locale, i18n, expression.otherProperty.descriptor.propertyKey)
             }
         }

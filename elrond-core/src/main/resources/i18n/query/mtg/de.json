@@ -68,22 +68,6 @@
       "true": "{1} in {2} verboten ist",
       "false": "{1} in {2} nicht verboten ist"
     },
-    "is_altered": {
-      "true": "{1} ein Alternativ-Artwork hat",
-      "false": "{1} kein Alternativ-Artwork hat"
-    },
-    "is_foil": {
-      "true": "{1} ein Foil-Finish hat",
-      "false": "{1} kein Foil-Finish hat"
-    },
-    "is_proxy": {
-      "true": "{1} ein Proxy ist",
-      "false": "{1} kein Proxy ist"
-    },
-    "is_signed": {
-      "true": "{1} signiert ist",
-      "false": "{1} nicht signiert ist"
-    },
     "mana_colors": {
       "equals": "{1} = {2} sind",
       "not_equals": "{1} ≠ {2} sind",

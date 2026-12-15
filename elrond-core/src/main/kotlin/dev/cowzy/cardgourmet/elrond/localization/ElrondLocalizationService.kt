@@ -30,8 +30,6 @@ class ElrondLocalizationService(
     override fun tryTranslate(locale: String, key: String, parameters: List<Any?>): String? {
         val reference = parse(key) ?: return fallback.tryTranslate(locale, key, parameters)
 
-        // Database in the requested locale, then the resource files (which fall back to en themselves),
-        // then the database in en. Once a section is removed from the JSON files, the database en takes over.
         val text = reference.lookup(locale)
         if (text == null) {
             return fallback.tryTranslate(locale, key, parameters)
@@ -41,7 +39,6 @@ class ElrondLocalizationService(
         return text.format(parameters)
     }
 
-    /** Maps the keys the database owns; anything else returns null and goes to the resource files. */
     private fun parse(key: String): Reference? {
         val parts = key.split(".")
         if (parts.firstOrNull() != "query") return null

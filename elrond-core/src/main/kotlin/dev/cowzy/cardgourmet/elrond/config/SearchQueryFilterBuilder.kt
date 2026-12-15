@@ -16,47 +16,17 @@ import kotlin.reflect.KClass
 import kotlin.reflect.KProperty1
 import kotlin.reflect.typeOf
 
-class SearchQueryFilterBuilder(
-    val valueProviderPool: ValueProviderPool,
-    init: SearchQueryFilterBuilder.() -> Unit
-) {
-
-    private val filters = mutableListOf<QueryFilter>()
-
-    init {
-        this.init()
-    }
-
-    fun filter(vararg keywords: String, builder: QueryFilterBuilder.() -> Unit) {
-        val existingFilters = filters.filter { filter -> keywords.any(filter.keywords::contains) }
-        filters.removeAll(existingFilters)
-
-        val filterBuilder =
-            QueryFilterBuilder(valueProviderPool).apply(builder)
-//        val filter = filterBuilder.build()
-//        filters.add(filter)
-    }
-
-    fun build(): List<QueryFilter> = filters
-
-}
-
 class QueryFilterBuilder(
-//    private val keywords: List<String>,
     val valueProviderPool: ValueProviderPool
 ) {
 
     val properties = mutableListOf<SearchQueryProperty<out Any>>()
-//    private val ignoreReferenceKeywords = mutableSetOf<String>()
-//    private var inverted = false
 
     fun <T : Any> property(
         property: SearchQueryProperty<T>,
         provider: ValueProvider<T>?
     ) {
         if (properties.contains(property)) throw IllegalArgumentException("Filter already contains property: ${property.key}")
-
-        // Value type overlap is validated per filter, see validateFilterProperties.
 
         if (provider != null) {
             property.valueDefinition.provider(provider)
@@ -249,7 +219,6 @@ class QueryFilterBuilder(
         column: KProperty1<*, List<*>?>,
         propertyKey: String,
         mappings: Map<String, Pair<Number, SearchQueryOperator?>>? = null,
-        /** The value type of the mappings, required with them, e.g. `color_count`. Translations are keyed by it. */
         mappingsType: String? = null,
         distinctValues: Boolean = false,
         key: String? = null
@@ -266,7 +235,6 @@ class QueryFilterBuilder(
         vararg columns: KProperty1<*, List<*>?>,
         propertyKey: String,
         mappings: Map<String, Pair<Number, SearchQueryOperator?>>? = null,
-        /** The value type of the mappings, required with them, e.g. `color_count`. Translations are keyed by it. */
         mappingsType: String? = null,
         distinctValues: Boolean = false
     ) {
@@ -359,23 +327,6 @@ class QueryFilterBuilder(
         enumArray(column, descriptor, key, aliasResolver)
     }
 
-//    fun inverted(inverted: Boolean) = this.apply { this.inverted = inverted }
-//
-//    fun ignoreReference(keyword: String) {
-//        if (!keywords.contains(keyword)) throw IllegalArgumentException("Keyword not part of filter: $keyword")
-//        this.ignoreReferenceKeywords.add(keyword)
-//    }
-
-//    fun build(): QueryFilter {
-//        return QueryFilter(
-//            key = keywords.first(), // TODO: allow overriding the key
-//            keywords = keywords,
-//            properties = properties,
-//            inverted = inverted,
-//            ignoreReferenceKeywords = ignoreReferenceKeywords
-//        )
-//    }
-
 }
 
 fun Map<String, Map<String, String>>.toWordBank() = this.entries.associate { (language, names) ->
@@ -411,7 +362,6 @@ fun validateFilterProperties(filterKey: String, properties: List<SearchQueryProp
 }
 
 private fun isValueHandled(properties: List<SearchQueryProperty<out Any>>, valueType: KClass<out QueryValue<*>>, format: String?): Boolean {
-    // Find all properties that support the given value type
     val matchingProperties = properties.filter { property ->
         val valueDefinition = property.valueDefinition
         valueDefinition.supportedValueTypes.contains(valueType) && valueDefinition.getDefinition(valueType).format == format

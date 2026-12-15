@@ -1,7 +1,4 @@
 {
-  "property": {
-    "attack_count": "the number of attacks"
-  },
   "comparison": {
     "weak_against": {
       "true": "{1} is weak against {2}",

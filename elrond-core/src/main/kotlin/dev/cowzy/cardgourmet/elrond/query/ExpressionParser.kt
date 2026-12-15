@@ -346,7 +346,6 @@ private suspend fun QueryToken.parseQueryExpression(
                         this.toString()
                     )
                 } else {
-                    // The provider's value each property matched, so explanations can show its translated display.
                     val providedValues = mutableMapOf<SearchQueryProperty<*>, ProvidedValue<*>>()
 
                     val propertyCandidates = filter.properties.mapNotNull inner@{ prop ->

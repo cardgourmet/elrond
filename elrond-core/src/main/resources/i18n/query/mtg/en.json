@@ -68,22 +68,6 @@
       "true": "{1} is banned in {2}",
       "false": "{1} is not banned in {2}"
     },
-    "is_altered": {
-      "true": "{1} is altered",
-      "false": "{1} is not altered"
-    },
-    "is_foil": {
-      "true": "{1} has a foil finish",
-      "false": "{1} does not have a foil finish"
-    },
-    "is_proxy": {
-      "true": "{1} is a proxy",
-      "false": "{1} is not a proxy"
-    },
-    "is_signed": {
-      "true": "{1} is signed",
-      "false": "{1} is not signed"
-    },
     "mana_colors": {
       "equals": "{1} = {2}",
       "not_equals": "{1} ≠ {2}",

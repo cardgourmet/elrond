@@ -34,7 +34,6 @@ class ValueLeafQueryExpression(
     negate: Boolean,
     val valueToken: ValueToken,
     rawValue: String? = null,
-    /** The provider's value the query matched, null when the value was not provided. */
     val providedValue: ProvidedValue<*>? = null
 ) : PropertyQueryExpression(filter, property, operator, negate, rawValue)
 

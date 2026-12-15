@@ -29,13 +29,11 @@ open class SearchQueryExecutor<SearchFlag : Enum<SearchFlag>, DistinctMode : Enu
     val customTables: ((SearchQuery<SearchFlag, DistinctMode>, SearchQueryMode) -> Set<KClass<*>>)?,
     val customBuilder: ((SearchQuery<SearchFlag, DistinctMode>, SearchQueryMode, SelectQueryBuilder, ExecutionContext) -> Unit)?
 ) {
-    // Replaced as a whole by refreshQueryFilters while searches run, volatile so other threads see the new lists.
     @Volatile
     lateinit var filters: List<QueryFilter>
     @Volatile
     var fallbackFilter: QueryFilter? = null
 
-    /** Outcome of [refreshQueryFilters]: skipped filters by primary keyword, with the reason. */
     data class FilterRefreshResult(val loaded: Int, val skipped: Map<String, String>)
 
     @Serializable
@@ -56,13 +54,10 @@ open class SearchQueryExecutor<SearchFlag : Enum<SearchFlag>, DistinctMode : Enu
         val providedValueTypes: List<String>,
     )
 
-    /** A property as registered in code, independent of the filters that use it. */
     @Serializable
     data class PropertyDescription(
         val key: String,
-        /** Implementation class, e.g. NumericColumnProperty. */
         val type: String,
-        /** Translation key of the property descriptor. */
         val descriptorKey: String,
         val valueTypes: List<ValueType>,
         val operators: List<String>,
@@ -104,16 +99,14 @@ open class SearchQueryExecutor<SearchFlag : Enum<SearchFlag>, DistinctMode : Enu
     }
 
     /**
-     * Loads the filters of this game from the database and replaces the current ones. Filters this executor can not
-     * serve are skipped instead of failing the whole refresh, so one bad row never takes down the search.
+     * Loads the filters of this game from the database and replaces the current ones. Filters this executor can't
+     * serve are skipped instead of failing the whole refresh.
      */
     fun refreshQueryFilters(connection: Connection): FilterRefreshResult {
         val databaseFilters = ElrondFilter::class.selectBuilder()
             .where(ElrondFilter::game, this.gameType)
             .getTyped<ElrondFilter>(connection)
 
-        // Filters are stored per game, but executors of the same game register different property sets
-        // (e.g. collection search adds user card properties). Skip filters this executor cannot serve.
         val propertiesByKey = this.properties.associateBy { it.key }
         val skipped = mutableMapOf<String, String>()
         val filters = databaseFilters.mapNotNull { filter ->
@@ -324,7 +317,6 @@ class SearchQueryExecutorBuilder<SearchFlag : Enum<SearchFlag>, DistinctMode : E
     private val flags = mutableSetOf<SearchFlag>()
     private val sortModes = mutableListOf<SortMode>()
     private var fallbackSortMode: (QueryExpression) -> SortMode = { sortModes.first() }
-    private var fallbackDistinctMode: DistinctMode? = null
     private val distinctModes = mutableMapOf<DistinctMode, KProperty1<*, UUID>>()
     private val properties = mutableListOf<SearchQueryProperty<out Any>>()
     private val attemptTransformers = mutableListOf<SearchQueryTransformer<SearchFlag, DistinctMode>>()
@@ -346,10 +338,7 @@ class SearchQueryExecutorBuilder<SearchFlag : Enum<SearchFlag>, DistinctMode : E
 
     fun customBuilder(builder: (SearchQuery<SearchFlag, DistinctMode>, SearchQueryMode, SelectQueryBuilder, ExecutionContext) -> Unit) = this.apply { this.customBuilder = builder }
 
-    fun fallbackDistinctMode(distinctMode: DistinctMode) = this.apply { this.fallbackDistinctMode = distinctMode }
-
     fun distinctMode(distinctMode: DistinctMode, property: KProperty1<*, UUID>) = this.apply {
-        if (fallbackDistinctMode == null) fallbackDistinctMode = distinctMode
         this.distinctModes[distinctMode] = property
     }
 
